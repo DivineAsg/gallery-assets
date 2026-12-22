@@ -1,0 +1,40 @@
+name: Publish Gallery Assets
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+
+    environment:
+      name: github-pages
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/configure-pages@v5
+
+      - name: Extract images
+        run: |
+          mkdir -p _site/images
+          7z e -y -o_site/images images.part1.rar -r '*.png'
+
+          count=$(find _site/images -type f -iname '*.png' | wc -l)
+          echo "Images extracted: $count"
+          test "$count" -eq 1531
+
+          echo "Gallery Assets" > _site/index.html
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - uses: actions/deploy-pages@v4
